@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Kancing Genetika</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+  background:
+    radial-gradient(
+      circle at top,
+      #f8fbfc 0,
+      #dce5e8 45%,
+      #aeb9bd 100%
+    );
+  padding:18px;
+  color:#202729;
+}
+
+.app{
+  width:min(1350px,100%);
+  margin:auto;
+  background:#20282b;
+  border-radius:22px;
+  padding:20px;
+  color:white;
+  box-shadow:0 25px 70px #0009;
+}
+
+/* =========================
+HEADER
+========================= */
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+h1{
+  margin:0;
+  font-size:23px;
+}
+
+header p{
+  margin:6px 0 0;
+  color:#aeb9bd;
+  font-size:11px;
+}
+
+.level-box{
+  background:#303a3d;
+  border:1px solid #596568;
+  border-radius:12px;
+  min-width:110px;
+  text-align:center;
+  padding:9px;
+  font-size:9px;
+  color:#aeb8bb;
+}
+
+.level-box strong{
+  display:block;
+  font-size:22px;
+  color:#fff;
+  margin:3px 0;
+}
+
+/* =========================
+CONTROL BAR
+========================= */
+
+.controls{
+  margin-top:16px;
+  background:#f3f6f7;
+  color:#263033;
+  border-radius:13px;
+  padding:12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  align-items:center;
+}
+
+.control-group{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.control-group label{
+  font-size:10px;
+  font-weight:bold;
+}
+
+select,
+button{
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+select{
+  border:1px solid #bdc7ca;
+  border-radius:7px;
+  padding:7px 10px;
+  background:white;
+  font-size:10px;
+  outline:none;
+}
+
+.btn{
+  border:0;
+  border-radius:7px;
+  padding:8px 13px;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+}
+
+.btn-green{
+  background:#28653c;
+  color:white;
+}
+
+.btn-blue{
+  background:#3c6572;
+  color:white;
+}
+
+.btn-orange{
+  background:#b46d28;
+  color:white;
+}
+
+.btn-dark{
+  background:#303a3d;
+  color:white;
+}
+
+/* =========================
+INSTRUCTION
+========================= */
+
+.instruction{
+  margin-top:12px;
+  background:#edf7f0;
+  color:#23422e;
+  padding:12px 15px;
+  border-radius:12px;
+  border-left:5px solid #3b8d55;
+}
+
+.instruction b{
+  font-size:12px;
+}
+
+.instruction span{
+  display:block;
+  margin-top:5px;
+  font-size:10px;
+  color:#587061;
+}
+
+/* =========================
+LAB
+========================= */
+
+#lab{
+  position:relative;
+  margin-top:13px;
+  height:720px;
+  border-radius:15px;
+  overflow:hidden;
+  border:1px solid #445154;
+
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      #394649,
+      #222a2d 75%
+    );
+
+  user-select:none;
+  touch-action:none;
+}
+
+/* =========================
+PANELS
+========================= */
+
+.panel{
+  position:absolute;
+  top:15px;
+  width:170px;
+  padding:12px;
+  border-radius:12px;
+  background:#2c3538;
+  border:1px solid #4c575b;
+  z-index:30;
+}
+
+.left-panel{
+  left:15px;
+}
+
+.right-panel{
+  right:15px;
+}
+
+.panel h3{
+  text-align:center;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:0 0 10px;
+  color:#d4dcde;
+}
+
+.info{
+  background:#414c50;
+  border-radius:9px;
+  padding:9px;
+  font-size:8px;
+  line-height:1.6;
+  color:#d0d8da;
+  margin-bottom:8px;
+}
+
+.info b{
+  color:#fff;
+}
+
+.legend{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+
+.legend-item{
+  background:#3a4447;
+  padding:6px;
+  border-radius:7px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:8px;
+}
+
+.legend-dot{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  border:2px solid #fff8;
+  flex:none;
+}
+
+/* =========================
+WORKSPACE
+========================= */
+
+.workspace{
+  position:absolute;
+  inset:0;
+}
+
+/* =========================
+BOWL
+========================= */
+
+.bowl{
+  position:absolute;
+  width:330px;
+  height:290px;
+  border-radius:50% 50% 45% 45%;
+  background:
+    linear-gradient(
+      180deg,
+      #eef4f5aa,
+      #9aa8ac99 40%,
+      #596568 100%
+    );
+  border:4px solid #bfcacc;
+  box-shadow:
+    inset 0 10px 20px #fff7,
+    inset 0 -18px 25px #0005,
+    0 20px 30px #0008;
+  overflow:hidden;
+}
+
+.bowl::before{
+  content:"";
+  position:absolute;
+  left:7%;
+  right:7%;
+  top:12px;
+  height:80px;
+  border-radius:50%;
+  border:3px solid #dce5e7aa;
+  background:#172023;
+  box-shadow:
+    inset 0 10px 18px #000,
+    0 4px 8px #0006;
+}
+
+.bowl::after{
+  content:"";
+  position:absolute;
+  left:8%;
+  right:8%;
+  bottom:8px;
+  height:28px;
+  border-radius:50%;
+  background:#303b3eaa;
+  border:2px solid #c3cdcf55;
+}
+
+.parent1{
+  left:215px;
+  top:80px;
+}
+
+.parent2{
+  left:580px;
+  top:80px;
+}
+
+.bowl-title{
+  position:absolute;
+  top:18px;
+  left:0;
+  right:0;
+  z-index:5;
+  text-align:center;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.bowl-subtitle{
+  position:absolute;
+  top:38px;
+  left:0;
+  right:0;
+  text-align:center;
+  font-size:8px;
+  color:#adb8bb;
+  z-index:5;
+}
+
+/* =========================
+BUTTONS / KANCING
+========================= */
+
+.button-field{
+  position:absolute;
+  left:25px;
+  right:25px;
+  top:85px;
+  bottom:25px;
+  overflow:hidden;
+  z-index:3;
+}
+
+.button{
+  position:absolute;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:3px solid #ffffffaa;
+  cursor:pointer;
+
+  box-shadow:
+    inset 5px 5px 7px #fff7,
+    inset -6px -7px 8px #0004,
+    0 4px 7px #0008;
+
+  transition:
+    transform .18s,
+    left .35s,
+    top .35s,
+    opacity .3s;
+}
+
+.button::before,
+.button::after{
+  content:"";
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#313b3d;
+  top:11px;
+}
+
+.button::before{
+  left:9px;
+}
+
+.button::after{
+  right:9px;
+}
+
+.button span{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  font-size:10px;
+  color:#fff;
+  text-shadow:0 1px 2px #000;
+  z-index:2;
+}
+
+.button:hover{
+  transform:scale(1.18);
+  z-index:20;
+}
+
+.button.selected{
+  box-shadow:
+    0 0 0 4px #75df93aa,
+    inset 5px 5px 7px #fff7,
+    inset -6px -7px 8px #0004,
+    0 7px 12px #0009;
+  transform:scale(1.15);
+}
+
+.button.used{
+  opacity:.18;
+  pointer-events:none;
+  transform:scale(.7);
+}
+
+/* warna alel */
+
+.allele-A{
+  background:
+    radial-gradient(circle at 30% 25%,#ffb0b8,#ed596b 55%,#a92639);
+}
+
+.allele-a{
+  background:
+    radial-gradient(circle at 30% 25%,#ffd6dd,#ef91a1 55%,#bd5062);
+}
+
+.allele-B{
+  background:
+    radial-gradient(circle at 30% 25%,#a7d7ff,#438bd0 55%,#1e4e91);
+}
+
+.allele-b{
+  background:
+    radial-gradient(circle at 30% 25%,#c6e7ff,#78abd9 55%,#4b709b);
+}
+
+/* =========================
+SHAKE
+========================= */
+
+.shaking{
+  animation:
+    shake .12s infinite alternate;
+}
+
+@keyframes shake{
+  from{
+    transform:rotate(-2deg) translate(-3px,1px);
+  }
+
+  to{
+    transform:rotate(2deg) translate(3px,-1px);
+  }
+}
+
+/* =========================
+PAIRING AREA
+========================= */
+
+.pair-area{
+  position:absolute;
+  left:215px;
+  top:410px;
+  width:695px;
+  height:260px;
+
+  border:2px dashed #81909466;
+  border-radius:15px;
+
+  background:#ffffff05;
+
+  text-align:center;
+}
+
+.pair-title{
+  margin-top:10px;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1px;
+  color:#b8c3c6;
+}
+
+.parent-slot{
+  position:absolute;
+  top:45px;
+  width:250px;
+  height:90px;
+
+  border:2px dashed #738084;
+  border-radius:12px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+
+  color:#879397;
+  font-size:9px;
+}
+
+.slot1{
+  left:20px;
+}
+
+.slot2{
+  right:20px;
+}
+
+.offspring{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:18px;
+
+  width:350px;
+  height:75px;
+
+  border-radius:12px;
+
+  background:#303a3d;
+  border:1px solid #566367;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+.genotype{
+  font-size:24px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+
+.phenotype{
+  margin-top:5px;
+  font-size:9px;
+  color:#aeb9bc;
+}
+
+/* mini button */
+
+.mini-button{
+  position:relative;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:3px solid #fff9;
+
+  box-shadow:
+    inset 4px 4px 6px #fff7,
+    inset -5px -6px 7px #0004,
+    0 5px 8px #0007;
+}
+
+.mini-button span{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:11px;
+  font-weight:bold;
+  color:#fff;
+  text-shadow:0 1px 2px #000;
+}
+
+/* =========================
+STATS
+========================= */
+
+.stats{
+  position:absolute;
+  right:15px;
+  top:250px;
+  width:170px;
+  padding:12px;
+
+  background:#2c3538;
+  border:1px solid #4c575b;
+  border-radius:12px;
+
+  z-index:20;
+}
+
+.stats h3{
+  margin:0 0 10px;
+  text-align:center;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.stat-row{
+  display:flex;
+  justify-content:space-between;
+  font-size:8px;
+  color:#c3cccf;
+  padding:5px 0;
+  border-bottom:1px solid #ffffff12;
+}
+
+.stat-row strong{
+  color:#fff;
+}
+
+.progress{
+  height:6px;
+  background:#151b1d;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:8px;
+}
+
+.progress-bar{
+  height:100%;
+  width:0;
+  background:#70d88d;
+  transition:.3s;
+}
+
+/* =========================
+STATUS
+========================= */
+
+.status{
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+
+  background:#313b3e;
+  border:1px solid #596568;
+  border-radius:20px;
+
+  padding:8px 18px;
+
+  font-size:9px;
+  white-space:nowrap;
+
+  z-index:100;
+}
+
+/* =========================
+POPUP
+========================= */
+
+.overlay{
+  position:absolute;
+  inset:0;
+  background:#0008;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.popup{
+  width:430px;
+  max-width:90%;
+
+  background:#f5f7f7;
+  color:#242b2d;
+
+  border-radius:16px;
+
+  padding:25px;
+
+  box-shadow:0 30px 70px #000b;
+
+  text-align:center;
+}
+
+.popup-icon{
+  font-size:40px;
+}
+
+.popup h2{
+  margin:8px 0;
+  font-size:18px;
+}
+
+.popup p{
+  font-size:11px;
+  line-height:1.8;
+  color:#555;
+}
+
+.popup button{
+  border:0;
+  border-radius:8px;
+  padding:10px 20px;
+
+  background:#28653c;
+  color:#fff;
+
+  font-weight:bold;
+  font-size:10px;
+
+  cursor:pointer;
+}
+
+/* =========================
+TOAST
+========================= */
+
+.toast{
+  position:absolute;
+  top:15px;
+  left:50%;
+  transform:translateX(-50%);
+
+  background:#eaf8ef;
+  color:#174b2b;
+
+  padding:9px 15px;
+  border-radius:8px;
+
+  font-size:9px;
+  font-weight:bold;
+
+  opacity:0;
+  pointer-events:none;
+
+  transition:.25s;
+
+  z-index:1200;
+}
+
+.toast.show{
+  opacity:1;
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media(max-width:1000px){
+
+  #lab{
+    height:900px;
+  }
+
+  .left-panel,
+  .right-panel{
+    display:none;
+  }
+
+  .parent1{
+    left:30px;
+  }
+
+  .parent2{
+    left:390px;
+  }
+
+  .pair-area{
+    left:30px;
+    top:430px;
+  }
+
+  .stats{
+    right:20px;
+    top:700px;
+  }
+}
+
+@media(max-width:700px){
+
+  body{
+    padding:7px;
+  }
+
+  .app{
+    padding:10px;
+  }
+
+  #lab{
+    height:1100px;
+  }
+
+  .parent1{
+    left:20px;
+    top:40px;
+    transform:scale(.8);
+    transform-origin:top left;
+  }
+
+  .parent2{
+    left:20px;
+    top:300px;
+    transform:scale(.8);
+    transform-origin:top left;
+  }
+
+  .pair-area{
+    left:20px;
+    top:560px;
+    width:calc(100% - 40px);
+  }
+
+  .stats{
+    left:20px;
+    right:auto;
+    top:850px;
+    width:calc(100% - 40px);
+  }
+}
+
+[hidden]{
+  display:none!important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+<div>
+<h1>Simulasi Kancing Genetika</h1>
+<p>
+Praktikum interaktif — simulasi persilangan monohibrid & dihibrid
+</p>
+</div>
+
+<div class="level-box">
+JUMLAH KANCING
+<strong id="totalDisplay">50</strong>
+kancing
+</div>
+
+</header>
+
+
+<!-- =========================
+CONTROL
+========================= -->
+
+<div class="controls">
+
+<div class="control-group">
+
+<label>Mode:</label>
+
+<select id="mode">
+<option value="mono">Monohibrid</option>
+<option value="di">Dihibrid</option>
+</select>
+
+</div>
+
+
+<div class="control-group">
+
+<label>Jumlah:</label>
+
+<select id="buttonCount">
+<option value="20">20</option>
+<option value="50" selected>50</option>
+<option value="100">100</option>
+</select>
+
+</div>
+
+
+<button
+class="btn btn-blue"
+id="shuffleBtn">
+🔄 KOCOK WADAH
+</button>
+
+
+<button
+class="btn btn-orange"
+id="blindBtn">
+🙈 AMBIL ACAK
+</button>
+
+
+<button
+class="btn btn-green"
+id="autoBtn">
+⚡ SIMULASI OTOMATIS
+</button>
+
+
+<button
+class="btn btn-dark"
+id="resetBtn">
+↻ RESET
+</button>
+
+</div>
+
+
+<div class="instruction">
+
+<b id="instructionTitle">
+🔬 Eksplorasi Kancing Genetika
+</b>
+
+<span id="instructionText">
+Pilih mode dan jumlah kancing. Kocok wadah terlebih dahulu, kemudian ambil satu kancing dari masing-masing induk untuk melihat pasangan alel keturunan.
+</span>
+
+</div>
+
+
+<!-- =========================
+LAB
+========================= -->
+
+<main id="lab">
+
+
+<!-- PANEL KIRI -->
+
+<aside class="panel left-panel">
+
+<h3>INFO PRAKTIKUM</h3>
+
+<div class="info">
+
+<b>KANCING GENETIKA</b>
+
+<br><br>
+
+Setiap kancing mewakili satu alel. Warna dan simbol digunakan untuk membedakan alel yang tersedia.
+
+</div>
+
+
+<div class="info">
+
+<b>MONOHIBRID</b>
+
+<br><br>
+
+Fokus pada satu karakter dengan pasangan alel:
+
+<strong>A / a</strong>
+
+</div>
+
+
+<div class="info">
+
+<b>DIHIBRID</b>
+
+<br><br>
+
+Menggunakan dua karakter:
+
+<strong>A / a</strong>
+
+dan
+
+<strong>B / b</strong>
+
+</div>
+
+
+<div class="info">
+
+<b>JUMLAH KANCING</b>
+
+<br><br>
+
+Mahasiswa dapat melakukan simulasi dengan puluhan hingga 100 kancing.
+
+</div>
+
+</aside>
+
+
+<section class="workspace">
+
+
+<!-- =========================
+BOWL INDUK 1
+========================= -->
+
+<div class="bowl parent1" id="bowl1">
+
+<div class="bowl-title">
+🧬 INDUK 1
+</div>
+
+<div class="bowl-subtitle">
+Ambil kancing dari wadah ini
+</div>
+
+<div
+class="button-field"
+id="field1">
+</div>
+
+</div>
+
+
+<!-- =========================
+BOWL INDUK 2
+========================= -->
+
+<div class="bowl parent2" id="bowl2">
+
+<div class="bowl-title">
+🧬 INDUK 2
+</div>
+
+<div class="bowl-subtitle">
+Ambil kancing dari wadah ini
+</div>
+
+<div
+class="button-field"
+id="field2">
+</div>
+
+</div>
+
+
+<!-- =========================
+PAIRING
+========================= -->
+
+<div class="pair-area">
+
+<div class="pair-title">
+HASIL PEMASANGAN ALEL
+</div>
+
+
+<div
+class="parent-slot slot1"
+id="slot1">
+
+Kancing Induk 1
+
+</div>
+
+
+<div
+class="parent-slot slot2"
+id="slot2">
+
+Kancing Induk 2
+
+</div>
+
+
+<div class="offspring">
+
+<div
+class="genotype"
+id="genotype">
+—
+</div>
+
+<div
+class="phenotype"
+id="phenotype">
+
+Ambil satu kancing dari masing-masing induk
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- =========================
+STATISTIK
+========================= -->
+
+<div class="stats">
+
+<h3>REKAP SIMULASI</h3>
+
+
+<div class="stat-row">
+
+<span>Percobaan</span>
+
+<strong id="trialCount">
+0
+</strong>
+
+</div>
+
+
+<div class="stat-row">
+
+<span>AA</span>
+
+<strong id="AA">
+0
+</strong>
+
+</div>
+
+
+<div class="stat-row">
+
+<span>Aa</span>
+
+<strong id="Aa">
+0
+</strong>
+
+</div>
+
+
+<div class="stat-row">
+
+<span>aa</span>
+
+<strong id="aa">
+0
+</strong>
+
+</div>
+
+
+<div class="stat-row">
+
+<span>Fenotipe dominan</span>
+
+<strong id="dominantCount">
+0
+</strong>
+
+</div>
+
+
+<div class="stat-row">
+
+<span>Fenotipe resesif</span>
+
+<strong id="recessiveCount">
+0
+</strong>
+
+</div>
+
+
+<div class="progress">
+
+<div
+class="progress-bar"
+id="progressBar">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- STATUS -->
+
+<div
+class="status"
+id="status">
+
+Pilih mode lalu kocok wadah untuk memulai.
+
+</div>
+
+
+<!-- TOAST -->
+
+<div
+class="toast"
+id="toast">
+</div>
+
+
+<!-- POPUP -->
+
+<div
+class="overlay"
+id="overlay">
+
+<div class="popup">
+
+<div class="popup-icon">
+🧬
+</div>
+
+<h2 id="popupTitle">
+Eksplorasi Kancing Genetika
+</h2>
+
+<p id="popupText">
+
+Bayangkan kamu sedang melakukan praktikum genetika.
+Di dalam wadah terdapat banyak kancing yang mewakili alel.
+
+Kocok wadah, ambil kancing dari masing-masing induk,
+kemudian pasangkan untuk melihat genotipe keturunannya.
+
+Kamu dapat menggunakan 20, 50, atau 100 kancing.
+
+</p>
+
+<button id="startBtn">
+SAYA SIAP — MULAI PRAKTIKUM
+</button>
+
+</div>
+
+</div>
+
+
+</section>
+
+</main>
+
+
+</div>
+
+
+<script>
+
+/* =====================================================
+ELEMENT
+===================================================== */
+
+const $ = id =>
+document.getElementById(id);
+
+
+const lab =
+$("lab");
+
+const field1 =
+$("field1");
+
+const field2 =
+$("field2");
+
+const mode =
+$("mode");
+
+const buttonCount =
+$("buttonCount");
+
+const overlay =
+$("overlay");
+
+const startBtn =
+$("startBtn");
+
+const shuffleBtn =
+$("shuffleBtn");
+
+const blindBtn =
+$("blindBtn");
+
+const autoBtn =
+$("autoBtn");
+
+const resetBtn =
+$("resetBtn");
+
+
+/* =====================================================
+STATE
+===================================================== */
+
+const state = {
+
+  mode:"mono",
+
+  total:50,
+
+  buttons1:[],
+
+  buttons2:[],
+
+  selected1:null,
+
+  selected2:null,
+
+  trials:0,
+
+  results:{
+
+    AA:0,
+
+    Aa:0,
+
+    aa:0,
+
+    AB:0,
+
+    Ab:0,
+
+    aB:0,
+
+    ab:0
+
+  },
+
+  shaking:false
+
+};
+
+
+/* =====================================================
+AUDIO
+===================================================== */
+
+let audioContext=null;
+
+
+function getAudio(){
+
+  if(!audioContext){
+
+    audioContext=
+      new(
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+
+  }
+
+  if(audioContext.state==="suspended"){
+
+    audioContext.resume();
+
+  }
+
+  return audioContext;
+
+}
+
+
+function beep(
+  frequency=600,
+  duration=.08,
+  type="sine",
+  volume=.035
+){
+
+  try{
+
+    const ctx=getAudio();
+
+    const osc=
+      ctx.createOscillator();
+
+    const gain=
+      ctx.createGain();
+
+    osc.type=type;
+
+    osc.frequency.value=
+      frequency;
+
+    gain.gain.value=
+      volume;
+
+    osc.connect(gain);
+
+    gain.connect(
+      ctx.destination
+    );
+
+    osc.start();
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      ctx.currentTime+duration
+    );
+
+    osc.stop(
+      ctx.currentTime+duration
+    );
+
+  }catch(e){}
+
+}
+
+
+function clickSound(){
+
+  beep(
+    650,
+    .06,
+    "square",
+    .025
+  );
+
+}
+
+
+function successSound(){
+
+  beep(700,.07);
+
+  setTimeout(
+    ()=>beep(900,.09),
+    80
+  );
+
+}
+
+
+function shakeSound(){
+
+  beep(
+    130,
+    .12,
+    "triangle",
+    .035
+  );
+
+  setTimeout(
+    ()=>beep(
+      160,
+      .12,
+      "triangle",
+      .03
+    ),
+    100
+  );
+
+}
+
+
+/* =====================================================
+TOAST
+===================================================== */
+
+function say(text){
+
+  $("status").textContent=
+    text;
+
+  $("toast").textContent=
+    text;
+
+  $("toast")
+    .classList
+    .add("show");
+
+  clearTimeout(
+    say.timer
+  );
+
+  say.timer=
+    setTimeout(
+      ()=>{
+        $("toast")
+          .classList
+          .remove("show");
+      },
+      2500
+    );
+
+}
+
+
+/* =====================================================
+RANDOM
+===================================================== */
+
+function random(min,max){
+
+  return Math.floor(
+    Math.random()*(max-min+1)
+  )+min;
+
+}
+
+
+/* =====================================================
+ALLEL
+===================================================== */
+
+function getAlleles(){
+
+  if(state.mode==="mono"){
+
+    return ["A","a"];
+
+  }
+
+  return ["A","a","B","b"];
+
+}
+
+
+/* =====================================================
+GENERATE BUTTONS
+===================================================== */
+
+function generateButtons(){
+
+  field1.innerHTML="";
+  field2.innerHTML="";
+
+  state.buttons1=[];
+  state.buttons2=[];
+
+  state.selected1=null;
+  state.selected2=null;
+
+  resetPairSlots();
+
+  const alleles=
+    getAlleles();
+
+  /*
+    Jumlah dibagi dua.
+  */
+
+  const count1=
+    Math.floor(
+      state.total/2
+    );
+
+  const count2=
+    state.total-count1;
+
+
+  createButtons(
+    field1,
+    count1,
+    state.buttons1,
+    alleles
+  );
+
+
+  createButtons(
+    field2,
+    count2,
+    state.buttons2,
+    alleles
+  );
+
+
+  $("totalDisplay").textContent=
+    state.total;
+
+
+  say(
+    `${state.total} kancing genetika telah disiapkan.`
+  );
+
+}
+
+
+/* =====================================================
+CREATE BUTTONS
+===================================================== */
+
+function createButtons(
+  container,
+  count,
+  array,
+  alleles
+){
+
+  /*
+    Distribusi dibuat cukup seimbang.
+  */
+
+  for(
+    let i=0;
+    i<count;
+    i++
+  ){
+
+    const allele=
+      alleles[
+        i%alleles.length
+      ];
+
+
+    const btn=
+      document.createElement("div");
+
+    btn.className=
+      "button "+
+      alleleClass(allele);
+
+
+    const label=
+      document.createElement("span");
+
+    label.textContent=
+      allele;
+
+    btn.appendChild(label);
+
+
+    /*
+      Posisi acak tetapi tidak
+      terlalu keluar dari wadah.
+    */
+
+    const maxX=
+      Math.max(
+        5,
+        container.clientWidth-44
+      );
+
+    const maxY=
+      Math.max(
+        5,
+        container.clientHeight-44
+      );
+
+
+    btn.style.left=
+      random(2,maxX)+"px";
+
+    btn.style.top=
+      random(2,maxY)+"px";
+
+
+    btn.dataset.allele=
+      allele;
+
+
+    btn.dataset.index=
+      i;
+
+
+    btn.addEventListener(
+      "click",
+      ()=>{
+        selectButton(
+          btn,
+          array===state.buttons1
+            ? 1
+            : 2
+        );
+      }
+    );
+
+
+    container.appendChild(btn);
+
+
+    array.push({
+      element:btn,
+      allele:allele,
+      used:false
+    });
+
+  }
+
+}
+
+
+/* =====================================================
+ALLELE CLASS
+===================================================== */
+
+function alleleClass(allele){
+
+  return {
+    A:"allele-A",
+    a:"allele-a",
+    B:"allele-B",
+    b:"allele-b"
+  }[allele];
+
+}
+
+
+/* =====================================================
+SELECT BUTTON
+===================================================== */
+
+function selectButton(
+  element,
+  parent
+){
+
+  if(state.shaking)
+    return;
+
+
+  const array=
+    parent===1
+      ? state.buttons1
+      : state.buttons2;
+
+
+  const item=
+    array.find(
+      x=>x.element===element
+    );
+
+
+  if(!item || item.used)
+    return;
+
+
+  clickSound();
+
+
+  /*
+    Kalau sudah ada pilihan
+    dari induk yang sama,
+    batalkan pilihan sebelumnya.
+  */
+
+  if(parent===1){
+
+    if(state.selected1){
+
+      state.selected1
+        .element
+        .classList
+        .remove("selected");
+
+    }
+
+    state.selected1=
+      item;
+
+  }else{
+
+    if(state.selected2){
+
+      state.selected2
+        .element
+        .classList
+        .remove("selected");
+
+    }
+
+    state.selected2=
+      item;
+
+  }
+
+
+  element.classList
+    .add("selected");
+
+
+  updateSlot(
+    parent,
+    item.allele
+  );
+
+
+  say(
+    `Kancing alel ${item.allele} dari Induk ${parent} dipilih.`
+  );
+
+
+  /*
+    Kalau dua-duanya sudah dipilih
+    otomatis dipasangkan.
+  */
+
+  if(
+    state.selected1 &&
+    state.selected2
+  ){
+
+    setTimeout(
+      pairButtons,
+      350
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+UPDATE SLOT
+===================================================== */
+
+function updateSlot(
+  parent,
+  allele
+){
+
+  const slot=
+    parent===1
+      ? $("slot1")
+      : $("slot2");
+
+
+  slot.innerHTML="";
+
+
+  const mini=
+    document.createElement("div");
+
+  mini.className=
+    "mini-button "+
+    alleleClass(allele);
+
+
+  const span=
+    document.createElement("span");
+
+  span.textContent=
+    allele;
+
+  mini.appendChild(span);
+
+  slot.appendChild(mini);
+
+}
+
+
+/* =====================================================
+PAIR BUTTONS
+===================================================== */
+
+function pairButtons(){
+
+  if(
+    !state.selected1 ||
+    !state.selected2
+  )
+    return;
+
+
+  const a=
+    state.selected1.allele;
+
+  const b=
+    state.selected2.allele;
+
+
+  state.selected1.used=true;
+  state.selected2.used=true;
+
+
+  state.selected1
+    .element
+    .classList
+    .remove("selected");
+
+
+  state.selected2
+    .element
+    .classList
+    .remove("selected");
+
+
+  state.selected1
+    .element
+    .classList
+    .add("used");
+
+
+  state.selected2
+    .element
+    .classList
+    .add("used");
+
+
+  state.selected1=null;
+  state.selected2=null;
+
+
+  state.trials++;
+
+
+  let genotype;
+
+
+  if(state.mode==="mono"){
+
+    genotype=
+      makeMonoGenotype(
+        a,
+        b
+      );
+
+  }else{
+
+    genotype=
+      makeDihybridGenotype(
+        a,
+        b
+      );
+
+  }
+
+
+  $("genotype").textContent=
+    genotype;
+
+
+  $("phenotype").textContent=
+    phenotypeText(
+      genotype
+    );
+
+
+  registerResult(
+    genotype
+  );
+
+
+  successSound();
+
+
+  say(
+    `Pasangan terbentuk: ${genotype}.`
+  );
+
+
+  updateStats();
+
+
+  /*
+    Setelah beberapa saat,
+    slot dikosongkan agar bisa
+    melakukan percobaan berikutnya.
+  */
+
+  setTimeout(
+    ()=>{
+      resetPairSlots();
+    },
+    900
+  );
+
+}
+
+
+/* =====================================================
+MONOHYBRID
+===================================================== */
+
+function makeMonoGenotype(
+  a,
+  b
+){
+
+  if(a==="A" && b==="A")
+    return "AA";
+
+  if(a==="a" && b==="a")
+    return "aa";
+
+  return "Aa";
+
+}
+
+
+/* =====================================================
+DIHYBRID
+===================================================== */
+
+function makeDihybridGenotype(
+  a,
+  b
+){
+
+  /*
+    Pada mode dihibrid,
+    kancing individual dianggap
+    mewakili alel salah satu gen.
+
+    Contoh:
+    A + a = Aa
+    B + b = Bb
+
+    Jika dua karakter muncul
+    dalam satu pasangan percobaan,
+    sistem menyusun kombinasi.
+  */
+
+  if(
+    (a==="A" && b==="A") ||
+    (a==="a" && b==="a") ||
+    (a==="A" && b==="a") ||
+    (a==="a" && b==="A")
+  ){
+
+    return makeMonoGenotype(
+      a,
+      b
+    );
+
+  }
+
+
+  if(
+    (a==="B" && b==="B") ||
+    (a==="b" && b==="b") ||
+    (a==="B" && b==="b") ||
+    (a==="b" && b==="B")
+  ){
+
+    if(a===b)
+      return a+a;
+
+    return "Bb";
+
+  }
+
+
+  return a+b;
+
+}
+
+
+/* =====================================================
+PHENOTYPE
+===================================================== */
+
+function phenotypeText(
+  genotype
+){
+
+  if(state.mode==="mono"){
+
+    if(genotype==="aa"){
+
+      return "Fenotipe resesif";
+
+    }
+
+    return "Fenotipe dominan";
+
+  }
+
+
+  /*
+    Dihibrid.
+  */
+
+  const hasA=
+    genotype.includes("A");
+
+  const hasB=
+    genotype.includes("B");
+
+
+  if(hasA && hasB){
+
+    return "Dominan A + Dominan B";
+
+  }
+
+  if(hasA && !hasB){
+
+    return "Dominan A + Resesif B";
+
+  }
+
+  if(!hasA && hasB){
+
+    return "Resesif A + Dominan B";
+
+  }
+
+  return "Resesif A + Resesif B";
+
+}
+
+
+/* =====================================================
+REGISTER RESULT
+===================================================== */
+
+function registerResult(
+  genotype
+){
+
+  if(
+    state.results[genotype] !== undefined
+  ){
+
+    state.results[genotype]++;
+
+  }
+
+
+  /*
+    Khusus monohibrid,
+    Aa dan aA disatukan sebagai Aa.
+  */
+
+  if(state.mode==="mono"){
+
+    if(genotype==="AA"){
+
+      state.results.AA++;
+
+    }
+
+    else if(genotype==="Aa"){
+
+      state.results.Aa++;
+
+    }
+
+    else if(genotype==="aa"){
+
+      state.results.aa++;
+
+    }
+
+  }
+
+}
+
+
+/* =====================================================
+STATS
+===================================================== */
+
+function updateStats(){
+
+  $("trialCount").textContent=
+    state.trials;
+
+
+  $("AA").textContent=
+    state.results.AA;
+
+
+  $("Aa").textContent=
+    state.results.Aa;
+
+
+  $("aa").textContent=
+    state.results.aa;
+
+
+  const dominant=
+    state.results.AA+
+    state.results.Aa;
+
+
+  $("dominantCount").textContent=
+    dominant;
+
+
+  $("recessiveCount").textContent=
+    state.results.aa;
+
+
+  const percent=
+    Math.min(
+      100,
+      state.trials*5
+    );
+
+
+  $("progressBar")
+    .style.width=
+      percent+"%";
+
+}
+
+
+/* =====================================================
+RESET PAIR SLOTS
+===================================================== */
+
+function resetPairSlots(){
+
+  $("slot1").innerHTML=
+    "Kancing Induk 1";
+
+  $("slot2").innerHTML=
+    "Kancing Induk 2";
+
+  $("genotype").textContent=
+    "—";
+
+  $("phenotype").textContent=
+    "Ambil satu kancing dari masing-masing induk";
+
+}
+
+
+/* =====================================================
+SHAKE
+===================================================== */
+
+function shakeBowls(){
+
+  if(state.shaking)
+    return;
+
+
+  state.shaking=true;
+
+
+  clickSound();
+
+
+  say(
+    "🫨 Wadah sedang dikocok... kancing tercampur!"
+  );
+
+
+  $("bowl1")
+    .classList
+    .add("shaking");
+
+
+  $("bowl2")
+    .classList
+    .add("shaking");
+
+
+  shakeSound();
+
+
+  /*
+    Acak posisi setiap kancing.
+  */
+
+  shufflePositions(
+    state.buttons1
+  );
+
+
+  shufflePositions(
+    state.buttons2
+  );
+
+
+  setTimeout(
+    ()=>{
+      $("bowl1")
+        .classList
+        .remove("shaking");
+
+      $("bowl2")
+        .classList
+        .remove("shaking");
+
+      state.shaking=false;
+
+      say(
+        "✅ Kancing sudah tercampur. Sekarang ambil kancing dari kedua induk."
+      );
+
+    },
+    1200
+  );
+
+}
+
+
+/* =====================================================
+SHUFFLE POSITIONS
+===================================================== */
+
+function shufflePositions(
+  array
+){
+
+  array.forEach(
+    item=>{
+
+      if(item.used)
+        return;
+
+
+      const container=
+        item.element
+          .parentElement;
+
+
+      const maxX=
+        Math.max(
+          5,
+          container.clientWidth-44
+        );
+
+
+      const maxY=
+        Math.max(
+          5,
+          container.clientHeight-44
+        );
+
+
+      item.element.style.left=
+        random(2,maxX)+"px";
+
+
+      item.element.style.top=
+        random(2,maxY)+"px";
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+AMBIL ACAK
+===================================================== */
+
+function blindPick(){
+
+  if(state.shaking)
+    return;
+
+
+  /*
+    Jika satu induk sudah punya
+    pilihan, ambil dari induk lain.
+  */
+
+  if(!state.selected1){
+
+    pickRandom(
+      state.buttons1,
+      1
+    );
+
+  }
+
+
+  if(!state.selected2){
+
+    setTimeout(
+      ()=>{
+        pickRandom(
+          state.buttons2,
+          2
+        );
+      },
+      300
+    );
+
+  }
+
+
+  say(
+    "🙈 Kancing diambil secara acak seperti praktikum dengan mata tertutup."
+  );
+
+}
+
+
+/* =====================================================
+PICK RANDOM
+===================================================== */
+
+function pickRandom(
+  array,
+  parent
+){
+
+  const available=
+    array.filter(
+      x=>!x.used
+    );
+
+
+  if(!available.length){
+
+    say(
+      `⚠️ Kancing Induk ${parent} sudah habis.`
+    );
+
+    return;
+
+  }
+
+
+  const item=
+    available[
+      random(
+        0,
+        available.length-1
+      )
+    ];
+
+
+  selectButton(
+    item.element,
+    parent
+  );
+
+}
+
+
+/* =====================================================
+AUTO SIMULATION
+===================================================== */
+
+let autoRunning=false;
+
+
+async function autoSimulation(){
+
+  if(autoRunning)
+    return;
+
+
+  autoRunning=true;
+
+
+  const totalTrials=
+    state.mode==="mono"
+      ? 20
+      : 30;
+
+
+  say(
+    `⚡ Simulasi otomatis ${totalTrials} pasangan sedang dilakukan...`
+  );
+
+
+  for(
+    let i=0;
+    i<totalTrials;
+    i++
+  ){
+
+    if(
+      !state.buttons1.some(x=>!x.used) ||
+      !state.buttons2.some(x=>!x.used)
+    ){
+
+      /*
+        Kalau habis,
+        isi ulang kancing.
+      */
+
+      generateButtons();
+
+    }
+
+
+    pickRandom(
+      state.buttons1,
+      1
+    );
+
+
+    pickRandom(
+      state.buttons2,
+      2
+    );
+
+
+    await wait(380);
+
+  }
+
+
+  autoRunning=false;
+
+
+  say(
+    `✅ Simulasi otomatis selesai. Total percobaan: ${state.trials}.`
+  );
+
+
+  successSound();
+
+}
+
+
+/* =====================================================
+WAIT
+===================================================== */
+
+function wait(ms){
+
+  return new Promise(
+    resolve=>
+      setTimeout(
+        resolve,
+        ms
+      )
+  );
+
+}
+
+
+/* =====================================================
+MODE CHANGE
+===================================================== */
+
+mode.addEventListener(
+  "change",
+  ()=>{
+
+    state.mode=
+      mode.value;
+
+
+    state.trials=0;
+
+
+    state.results={
+
+      AA:0,
+      Aa:0,
+      aa:0,
+
+      AB:0,
+      Ab:0,
+      aB:0,
+      ab:0
+
+    };
+
+
+    updateStats();
+
+
+    generateButtons();
+
+
+    if(state.mode==="mono"){
+
+      $("instructionTitle")
+        .textContent=
+        "🧬 Mode Monohibrid";
+
+
+      $("instructionText")
+        .textContent=
+        "Gunakan kancing A dan a. Ambil satu kancing dari masing-masing induk lalu pasangkan untuk memperoleh genotipe keturunan.";
+
+    }else{
+
+      $("instructionTitle")
+        .textContent=
+        "🧬 Mode Dihibrid";
+
+
+      $("instructionText")
+        .textContent=
+        "Gunakan empat alel A, a, B, dan b. Kancing yang dipilih dapat digunakan untuk mengeksplorasi kombinasi alel pada dua karakter.";
+
+    }
+
+  }
+);
+
+
+/* =====================================================
+JUMLAH KANCING
+===================================================== */
+
+buttonCount.addEventListener(
+  "change",
+  ()=>{
+
+    state.total=
+      Number(
+        buttonCount.value
+      );
+
+
+    state.trials=0;
+
+
+    state.results={
+
+      AA:0,
+      Aa:0,
+      aa:0,
+
+      AB:0,
+      Ab:0,
+      aB:0,
+      ab:0
+
+    };
+
+
+    updateStats();
+
+
+    generateButtons();
+
+
+    say(
+      `${state.total} kancing telah disiapkan.`
+    );
+
+  }
+);
+
+
+/* =====================================================
+BUTTON EVENTS
+===================================================== */
+
+shuffleBtn.addEventListener(
+  "click",
+  shakeBowls
+);
+
+
+blindBtn.addEventListener(
+  "click",
+  blindPick
+);
+
+
+autoBtn.addEventListener(
+  "click",
+  autoSimulation
+);
+
+
+resetBtn.addEventListener(
+  "click",
+  ()=>{
+    location.reload();
+  }
+);
+
+
+/* =====================================================
+START
+===================================================== */
+
+startBtn.addEventListener(
+  "click",
+  ()=>{
+
+    overlay.hidden=true;
+
+    clickSound();
+
+    say(
+      "Praktikum dimulai. Kocok wadah terlebih dahulu."
+    );
+
+  }
+);
+
+
+/* =====================================================
+INITIALIZE
+===================================================== */
+
+window.addEventListener(
+  "load",
+  ()=>{
+
+    state.mode=
+      mode.value;
+
+    state.total=
+      Number(
+        buttonCount.value
+      );
+
+    generateButtons();
+
+    updateStats();
+
+  }
+);
+
+</script>
+
+</body>
+</html>
